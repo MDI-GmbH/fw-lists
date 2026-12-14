@@ -7,6 +7,12 @@ on:
   
   # Allow manual trigger
   workflow_dispatch:
+    inputs:
+      skip_ratio_check:
+        description: 'Skip ratio check for this run'
+        type: boolean
+        required: false
+        default: false
 
 jobs:
   update-doh:
@@ -29,9 +35,16 @@ jobs:
           pip install requests dnspython
       
       - name: Run DoH script
+        env:
+          SKIP_RATIO_CHECK: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_ratio_check }}
         run: |
           cd scripts/doh
-          python get-doh-publicservers.py --output-dir ../../lists/doh --dns-server 1.1.1.1,8.8.8.8,9.9.9.9,208.67.222.222,94.140.14.14
+          args=()
+          if [[ "$SKIP_RATIO_CHECK" == "true" ]]; then
+            echo "::warning::Ratio check explicitly skipped for this manual run."
+            args+=(--skip-ratio-check)
+          fi
+          python get-doh-publicservers.py --output-dir ../../lists/doh --dns-server 1.1.1.1,8.8.8.8,9.9.9.9,208.67.222.222,94.140.14.14 "${args[@]}"
       
       - name: Commit and push changes
         run: |
