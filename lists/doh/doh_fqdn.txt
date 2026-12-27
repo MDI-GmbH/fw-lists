@@ -597,7 +597,6 @@ dns.pine-home.de
 dns.pleymor.com
 dns.polatarasan.com.tr
 dns.porteii.com
-dns.practicallyunhackable.com
 dns.prajwolbikramadhikari.com.np
 dns.privateservices.pro
 dns.prosto-helper.ru
